@@ -15,6 +15,11 @@ interface StageProps {
   onReplay: () => void;
   onPhotoChange: (index: number, patch: Partial<PhotoState>) => void;
   onFiles?: (files: File[]) => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  index?: number;
+  total?: number;
+  onEdit?: () => void;
 }
 
 interface DragState {
@@ -37,6 +42,11 @@ export function Stage({
   onReplay,
   onPhotoChange,
   onFiles,
+  onPrev,
+  onNext,
+  index,
+  total,
+  onEdit,
 }: StageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -45,6 +55,7 @@ export function Stage({
   const startRef = useRef(0);
   const lastPaintRef = useRef(0);
   const dragRef = useRef<DragState | null>(null);
+  const downRef = useRef<{ x: number; y: number } | null>(null);
   const [size, setSize] = useState({ w: 640, h: 853 });
 
   sceneRef.current = scene;
@@ -152,6 +163,7 @@ export function Stage({
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    downRef.current = { x: e.clientX, y: e.clientY };
     const p = toDesign(e.clientX, e.clientY);
     const index = hitSlot(p.x, p.y);
     if (index >= 0 && scene.photos[index]?.image) {
@@ -183,8 +195,26 @@ export function Stage({
     });
   };
 
-  const endDrag = () => {
+  const endDrag = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const drag = dragRef.current;
     dragRef.current = null;
+    const start = downRef.current;
+    downRef.current = null;
+    if (drag || !start) return;
+
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+
+    // 下滑：打开编辑面板
+    if (dy > 70 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+      onEdit?.();
+      return;
+    }
+    // 左右滑：切换模板
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) onNext?.();
+      else onPrev?.();
+    }
   };
 
   // 滚轮缩放
@@ -238,6 +268,21 @@ export function Stage({
         <button className="stage-replay" onClick={onReplay} title="重新播放开卡动画">
           ↻ 重播
         </button>
+      )}
+      {onPrev && total !== undefined && total > 1 && (
+        <button className="stage-nav stage-nav-prev" onClick={onPrev} aria-label="上一套模板">
+          ‹
+        </button>
+      )}
+      {onNext && total !== undefined && total > 1 && (
+        <button className="stage-nav stage-nav-next" onClick={onNext} aria-label="下一套模板">
+          ›
+        </button>
+      )}
+      {typeof index === 'number' && total !== undefined && (
+        <div className="stage-counter">
+          {index + 1} / {total}
+        </div>
       )}
       <div className={`stage-badge ${size.w > 0 ? '' : 'hidden'}`}>1080 × 1440 · 3:4</div>
     </div>

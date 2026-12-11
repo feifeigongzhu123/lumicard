@@ -3,7 +3,8 @@ import type { Atmosphere, FontRole, OrnamentId, PaletteId, Tone } from '../types
 export interface ThemeDef {
   id: string;
   name: string;
-  series: string;
+  /** 这套模板固定的版式（每套版式只出现一次） */
+  layoutId: string;
   tone: Tone;
   ornament: OrnamentId;
   atmosphere: Atmosphere;
@@ -16,12 +17,15 @@ export interface ThemeDef {
   from: string;
 }
 
-/** 11 个通用用途，不绑定具体社团 / 活动 */
+/**
+ * 9 套互不重复的模板：版式、装饰、明暗都不同。
+ * 同时这 9 段文案也是一键替换的预设。
+ */
 export const THEMES: ThemeDef[] = [
   {
     id: 'daily',
     name: '日常',
-    series: '日常',
+    layoutId: 'polaroid',
     tone: 'light',
     ornament: 'grid',
     atmosphere: 'fresh',
@@ -36,7 +40,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'birthday',
     name: '生日',
-    series: '生日',
+    layoutId: 'arch',
     tone: 'light',
     ornament: 'balloons',
     atmosphere: 'dream',
@@ -51,7 +55,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'cheer',
     name: '加油',
-    series: '加油',
+    layoutId: 'circle',
     tone: 'light',
     ornament: 'notebook',
     atmosphere: 'fresh',
@@ -66,7 +70,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'farewell',
     name: '道别',
-    series: '道别',
+    layoutId: 'scatter',
     tone: 'light',
     ornament: 'polaroid',
     atmosphere: 'film',
@@ -81,7 +85,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'crush',
     name: '心动',
-    series: '心动',
+    layoutId: 'duo',
     tone: 'dark',
     ornament: 'hearts',
     atmosphere: 'dream',
@@ -94,31 +98,16 @@ export const THEMES: ThemeDef[] = [
     from: '—— 匿名的我',
   },
   {
-    id: 'thanks',
-    name: '感谢',
-    series: '感谢',
-    tone: 'light',
-    ornament: 'letter',
-    atmosphere: 'none',
-    paletteId: 'champagne',
-    titleFont: 'hand',
-    title: '谢谢你',
-    date: 'THANK YOU',
-    message: '谢谢你接住我的碎碎念，\n下次换我请你。',
-    to: '亲爱的：',
-    from: '—— 记得你的人',
-  },
-  {
     id: 'festival',
     name: '节日',
-    series: '节日',
+    layoutId: 'film',
     tone: 'dark',
     ornament: 'fireworks',
     atmosphere: 'dream',
     paletteId: 'champagne',
     titleFont: 'title',
-    title: '新年快乐',
-    date: 'HAPPY NEW YEAR',
+    title: '节日快乐',
+    date: 'HAPPY HOLIDAY',
     message: '新的一年，\n继续一起发疯。',
     to: '老伙计：',
     from: '—— 你的朋友',
@@ -126,7 +115,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'funny',
     name: '搞怪',
-    series: '搞怪',
+    layoutId: 'letter',
     tone: 'light',
     ornament: 'doodle',
     atmosphere: 'fresh',
@@ -141,7 +130,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'anime',
     name: '二次元',
-    series: '二次元',
+    layoutId: 'fourup',
     tone: 'dark',
     ornament: 'anime',
     atmosphere: 'neon',
@@ -156,7 +145,7 @@ export const THEMES: ThemeDef[] = [
   {
     id: 'travel',
     name: '旅行',
-    series: '旅行',
+    layoutId: 'fullbleed',
     tone: 'dark',
     ornament: 'aurora',
     atmosphere: 'dream',
@@ -168,19 +157,8 @@ export const THEMES: ThemeDef[] = [
     to: '同行的人：',
     from: '—— 你的旅伴',
   },
-  {
-    id: 'yearbook',
-    name: '同学录',
-    series: '同学录',
-    tone: 'light',
-    ornament: 'film',
-    atmosphere: 'film',
-    paletteId: 'sakura',
-    titleFont: 'hand',
-    title: '写给你',
-    date: 'YEARBOOK',
-    message: '以后翻到这页，\n记得想起我。',
-    to: '老同学：',
-    from: '—— 你的同桌',
-  },
 ];
+
+export const THEME_BY_ID: Record<string, ThemeDef> = Object.fromEntries(
+  THEMES.map((t) => [t.id, t]),
+);

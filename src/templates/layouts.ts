@@ -51,8 +51,8 @@ export const LAYOUTS: LayoutDef[] = [
       textSlots: [
         { role: 'to', x: 120, y: 176, w: 460, h: 50, font: 'serif', size: 34, align: 'left', color: 'sub' },
         { role: 'title', x: 792, y: 196, w: 130, h: 500, font: titleFont, size: 92, align: 'center', vertical: true, color: 'accent', shimmer: true },
-        { role: 'date', x: 120, y: 1050, w: 420, h: 34, font: 'body', size: 24, align: 'left', tracking: 4, color: 'accent' },
-        { role: 'message', x: 120, y: 1096, w: 520, h: 120, font: 'serif', size: 32, align: 'left', lineHeight: 1.7, maxLines: 3, color: 'sub' },
+        { role: 'date', x: 120, y: 1082, w: 420, h: 34, font: 'body', size: 24, align: 'left', tracking: 4, color: 'accent' },
+        { role: 'message', x: 120, y: 1126, w: 520, h: 120, font: 'serif', size: 32, align: 'left', lineHeight: 1.7, maxLines: 3, color: 'sub' },
         { role: 'from', x: 120, y: 1290, w: 420, h: 46, font: 'serif', size: 30, align: 'left', color: 'accent' },
       ],
     }),

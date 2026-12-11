@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Palette, PhotoState, ProcessedPhoto, TemplateDef } from '../types';
 import { CARD } from '../lib/canvas';
 import { makeDemoPhoto } from '../lib/demo';
@@ -132,16 +132,6 @@ function Thumb({
 }
 
 export function TemplateGallery({ palette, templateId, onSelect }: Props) {
-  const groups = useMemo(() => {
-    const map = new Map<string, TemplateDef[]>();
-    for (const t of TEMPLATES) {
-      const key = t.series ?? '其他';
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(t);
-    }
-    return Array.from(map.entries());
-  }, []);
-
   return (
     <div className="gallery">
       <div className="gallery-group">
@@ -161,25 +151,24 @@ export function TemplateGallery({ palette, templateId, onSelect }: Props) {
           </button>
         </div>
       </div>
-      {groups.map(([label, list]) => (
-        <div className="gallery-group" key={label}>
-          <div className="gallery-label">
-            <span>{label}</span>
-            <span className="gallery-count">{list.length}</span>
-          </div>
-          <div className="gallery-grid">
-            {list.map((t) => (
-              <Thumb
-                key={t.id}
-                template={t}
-                palette={palette}
-                active={t.id === templateId}
-                onSelect={onSelect}
-              />
-            ))}
-          </div>
+
+      <div className="gallery-group">
+        <div className="gallery-label">
+          <span>模板</span>
+          <span className="gallery-count">{TEMPLATES.length}</span>
         </div>
-      ))}
+        <div className="gallery-grid">
+          {TEMPLATES.map((t) => (
+            <Thumb
+              key={t.id}
+              template={t}
+              palette={palette}
+              active={t.id === templateId}
+              onSelect={onSelect}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,21 +1,28 @@
 import type { ReactNode } from 'react';
 
+type BusyKind = 'png' | 'gif' | 'mp4';
+
 interface Props {
-  busyKind: 'png' | 'gif' | null;
+  busyKind: BusyKind | null;
   onPng: () => void;
   onGif: () => void;
+  onMp4: () => void;
 }
 
-export function ExportBar({ busyKind, onPng, onGif }: Props) {
+export function ExportBar({ busyKind, onPng, onGif, onMp4 }: Props) {
   return (
     <div className="export-bar">
       <button className="btn btn-outline" onClick={onPng} disabled={!!busyKind}>
         <IconImage />
         导出 PNG
       </button>
-      <button className="btn btn-primary" onClick={onGif} disabled={!!busyKind}>
+      <button className="btn btn-outline" onClick={onGif} disabled={!!busyKind}>
         <IconPlay />
         导出 GIF
+      </button>
+      <button className="btn btn-primary" onClick={onMp4} disabled={!!busyKind}>
+        <IconFilm />
+        导出 MP4
       </button>
     </div>
   );
@@ -26,14 +33,16 @@ export function ProgressOverlay({
   progress,
   label,
 }: {
-  kind: 'png' | 'gif';
+  kind: BusyKind;
   progress: number;
   label: string;
 }) {
+  const title =
+    kind === 'gif' ? '正在生成动图' : kind === 'mp4' ? '正在生成视频' : '正在生成高清图片';
   return (
     <div className="overlay">
       <div className="overlay-card">
-        <div className="overlay-title">{kind === 'gif' ? '正在生成动图' : '正在生成高清图片'}</div>
+        <div className="overlay-title">{title}</div>
         <div className="overlay-track">
           <div className="overlay-fill" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
@@ -61,6 +70,15 @@ function IconPlay(): ReactNode {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
       <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" strokeWidth="1.6" />
       <path d="M10 9l5 3-5 3V9z" fill="currentColor" />
+    </svg>
+  );
+}
+
+function IconFilm(): ReactNode {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   );
 }

@@ -1,12 +1,12 @@
 {
   "name": "lumicard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "光笺 LumiCard · 上传照片生成会动的电子贺卡，导出高清 PNG 与循环 GIF",
   "author": "feifeigongzhu123",
   "license": "MIT",
-  "homepage": "https://github.com/feifeigongzhu123/lumicard",
+  "homepage": "https://feifeigongzhu123.github.io/lumicard/",
   "repository": {
     "type": "git",
     "url": "https://github.com/feifeigongzhu123/lumicard.git"
@@ -23,10 +23,12 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4173"
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "deploy": "node scripts/deploy-pages.mjs"
   },
   "dependencies": {
     "gifenc": "^1.0.3",
+    "mediabunny": "^1.66.7",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Atmosphere, CardTexts, PaletteId, PhotoState, ProcessedPhoto } from './types';
 import { CARD } from './lib/canvas';
 import { applyFilter, loadPhoto } from './lib/image';
@@ -7,7 +7,7 @@ import { paletteOf } from './lib/palettes';
 import { buildTextLayouts } from './lib/text';
 import { buildScene } from './render/cardBase';
 import { renderScene, type Scene } from './render/renderCard';
-import { defaultTexts, TEMPLATES, templateById } from './templates';
+import { defaultTexts, TEMPLATES, TEXT_PRESETS, templateById } from './templates';
 import { CUSTOM_ID, makeCustomTemplate, type CustomLayout } from './templates/custom';
 import { atmosphereIntensity, effectsFor, emptyPhotos, initialState, textsForTemplate } from './state/defaults';
 import { Stage } from './components/Stage';
@@ -22,7 +22,7 @@ import { describeGif, exportGif } from './export/gif';
 type Tab = 'photo' | 'text' | 'style';
 
 interface Busy {
-  kind: 'png' | 'gif';
+  kind: 'png' | 'gif' | 'mp4';
   progress: number;
   label: string;
 }
@@ -48,6 +48,7 @@ export default function App() {
   const [runId, setRunId] = useState(0);
   const [busy, setBusy] = useState<Busy | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
 
   const template = templateId === CUSTOM_ID ? makeCustomTemplate(customLayout) : templateById(templateId);
   const palette = paletteOf(paletteId);
@@ -96,6 +97,27 @@ export default function App() {
     },
     [templateId, customLayout],
   );
+
+  const templateIndex = TEMPLATES.findIndex((t) => t.id === templateId);
+
+  const stepTemplate = useCallback(
+    (dir: number) => {
+      const n = TEMPLATES.length;
+      if (!n) return;
+      const base = templateIndex < 0 ? (dir > 0 ? -1 : 0) : templateIndex;
+      const next = TEMPLATES[(((base + dir) % n) + n) % n];
+      if (next) selectTemplate(next.id);
+    },
+    [templateIndex, selectTemplate],
+  );
+
+  const openEditor = useCallback(() => {
+    setTab('photo');
+    if (window.matchMedia('(max-width: 1120px)').matches) {
+      // 用即时滚动：部分内嵌浏览器不派发 rAF，smooth 会失效
+      setTimeout(() => panelRef.current?.scrollIntoView({ block: 'start' }), 40);
+    }
+  }, []);
 
   const patchPhoto = useCallback(
     (index: number, patch: Partial<PhotoState>) => {
@@ -226,6 +248,21 @@ export default function App() {
     }
   }, [scene]);
 
+  const doMp4 = useCallback(async () => {
+    setBusy({ kind: 'mp4', progress: 0.02, label: '准备视频编码…' });
+    try {
+      // 视频编码器体积较大，用到时再加载
+      const { exportMp4, describeMp4 } = await import('./export/mp4');
+      const res = await exportMp4(scene, (progress, label) => setBusy({ kind: 'mp4', progress, label }));
+      setToast(`MP4 已导出 · ${describeMp4(res)}`);
+    } catch (err) {
+      console.error(err);
+      setToast(err instanceof Error ? err.message : 'MP4 导出失败，请重试');
+    } finally {
+      setBusy(null);
+    }
+  }, [scene]);
+
   return (
     <div className="app">
       <header className="topbar">
@@ -240,7 +277,7 @@ export default function App() {
         </div>
         <div className="topbar-right">
           <div className="topbar-note">本地运行 · 图片不会上传到任何服务器</div>
-          <ExportBar busyKind={busy?.kind ?? null} onPng={doPng} onGif={doGif} />
+          <ExportBar busyKind={busy?.kind ?? null} onPng={doPng} onGif={doGif} onMp4={doMp4} />
         </div>
       </header>
 
@@ -248,7 +285,7 @@ export default function App() {
         <aside className="col col-left">
           <div className="col-head">
             <span>模板</span>
-            <span className="col-sub">{TEMPLATES.length} 款 · 4 配色</span>
+            <span className="col-sub">{TEMPLATES.length} 款 · 4 配色 + 自定义</span>
           </div>
           <TemplateGallery palette={palette} templateId={templateId} onSelect={selectTemplate} />
         </aside>
@@ -264,7 +301,15 @@ export default function App() {
             onReplay={replay}
             onPhotoChange={patchPhoto}
             onFiles={uploadMany}
+            onPrev={() => stepTemplate(-1)}
+            onNext={() => stepTemplate(1)}
+            index={templateIndex < 0 ? undefined : templateIndex}
+            total={TEMPLATES.length}
+            onEdit={openEditor}
           />
+          <button className="stage-edit-btn" onClick={openEditor}>
+            ↓ 编辑照片 / 文字
+          </button>
           <div className="stage-footer">
             <span className="stage-footer-item">
               <i className="dot" /> {template.name}
@@ -272,11 +317,13 @@ export default function App() {
             <span className="stage-footer-sep" />
             <span className="stage-footer-item muted">拖拽照片移动 · 滚轮缩放</span>
             <span className="stage-footer-sep" />
-            <span className="stage-footer-item muted">PNG 2160×2880 · GIF 480×640 / 10fps / 4s</span>
+            <span className="stage-footer-item muted">
+              PNG 2160×2880 · GIF 720×960 / 32 帧 · MP4 1080×1440
+            </span>
           </div>
         </section>
 
-        <aside className="col col-right">
+        <aside className="col col-right" ref={panelRef}>
           <nav className="tabs">
             {TABS.map((t) => (
               <button
@@ -317,6 +364,11 @@ export default function App() {
                 texts={texts}
                 onChange={(patch) => setTexts((prev) => ({ ...prev, ...patch }))}
                 onReset={() => setTexts(defaultTexts(template))}
+                presets={TEXT_PRESETS}
+                onApplyPreset={(t) => {
+                  setTexts(t);
+                  setToast('文案已一键替换');
+                }}
               />
             )}
             {tab === 'style' && (

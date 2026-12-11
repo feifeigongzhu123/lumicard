@@ -2,10 +2,10 @@ import { createCanvas } from '../lib/canvas';
 import { downloadBlob, formatBytes, stamp } from '../lib/download';
 import { renderScene, type Scene } from '../render/renderCard';
 
-export const GIF_W = 480;
-export const GIF_H = 640;
-export const GIF_FPS = 10;
-export const GIF_FRAMES = 40;
+export const GIF_W = 720;
+export const GIF_H = 960;
+export const GIF_FPS = 8;
+export const GIF_FRAMES = 32;
 
 export interface GifResult {
   size: number;
