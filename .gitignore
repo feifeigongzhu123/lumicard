@@ -1,0 +1,8 @@
+node_modules/
+dist/
+_shots/
+.gh_token
+*.local
+.DS_Store
+Thumbs.db
+npm-debug.log*
